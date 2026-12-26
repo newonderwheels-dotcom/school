@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.next/
+out/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Runtime local admin data (optional — keep original School folder untouched)
+src/data/photos.runtime.json
+public/uploads/
+tsconfig.tsbuildinfo
+
+# Keep raw source WhatsApp media & reference video local only (optimized WebP copies live in public/school-photos/)
+/WhatsApp Image *.jpeg
+/WhatsApp Video *.mp4
+/ref/
+
+# OS / Misc
+.DS_Store
+Thumbs.db
+*.log

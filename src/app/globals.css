@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+:root {
+  --font-montserrat: "Montserrat", system-ui, sans-serif;
+  --font-cormorant: "Cormorant Garamond", Georgia, serif;
+  --font-inter: "Inter", system-ui, sans-serif;
+  --bg-obsidian: #121113;
+  --bg-hall: #0f0e0c;
+  --bg-surface: #191716;
+  --bg-elevated: #221f1c;
+  --fg-ivory: #f2eee7;
+  --fg-muted: #989288;
+  --fg-subtle: #66615a;
+  --accent-terracotta: #be6854;
+  --accent-terracotta-bright: #d07863;
+  --accent-amber: #ffbe2e;
+  --accent-gold-rail: #d99b2a;
+  --border-hairline: rgba(242, 238, 231, 0.22);
+  --border-soft: rgba(242, 238, 231, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-obsidian);
+  color: var(--fg-ivory);
+  scroll-behavior: auto;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--fg-ivory);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Wordmark matching the wide bold geometric reference header */
+.font-wordmark {
+  font-family: var(--font-montserrat), sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Editorial serif display headings matching detail pages in reference video */
+.font-editorial {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Outlined pill buttons matching reference ≡ MENU, ← BACK, 1 HOME */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border: 1px solid rgba(242, 238, 231, 0.5);
+  border-radius: 9999px;
+  padding: 0.36rem 0.95rem;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg-ivory);
+  background: rgba(18, 17, 19, 0.45);
+  backdrop-filter: blur(8px);
+  transition: background-color 0.25s ease, border-color 0.25s ease,
+    color 0.25s ease, transform 0.25s ease;
+  cursor: pointer;
+}
+
+.pill-btn:hover {
+  background: rgba(242, 238, 231, 0.12);
+  border-color: var(--fg-ivory);
+}
+
+.pill-btn-terracotta {
+  background: var(--accent-terracotta);
+  border-color: var(--accent-terracotta);
+  color: #fff8f4;
+}
+
+.pill-btn-terracotta:hover {
+  background: var(--accent-terracotta-bright);
+  border-color: var(--accent-terracotta-bright);
+}
+
+/* Subtle architectural ambient film grain overlay */
+.hall-grain {
+  pointer-events: none;
+  background-image: radial-gradient(
+      rgba(255, 190, 46, 0.04) 1px,
+      transparent 0
+    );
+  background-size: 28px 28px;
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d0c0e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3a342c;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c06a56;
+}
+
+/* Warm amber floor trim used beneath monolith gallery cards */
+.monolith-amber-trim {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 190, 46, 0.15) 0%,
+    rgba(255, 190, 46, 0.95) 50%,
+    rgba(255, 190, 46, 0.15) 100%
+  );
+  box-shadow: 0 2px 18px rgba(255, 190, 46, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

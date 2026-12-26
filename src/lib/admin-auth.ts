@@ -70,18 +70,22 @@ export interface AdminAuthResult {
 
 export async function getAdminAuth(): Promise<AdminAuthResult> {
   if (isSupabaseConfigured()) {
-    const supabase = await createSupabaseServerClient();
-    if (supabase) {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (user) {
-        return {
-          authenticated: true,
-          mode: "supabase",
-          userEmail: user.email,
-        };
+    try {
+      const supabase = await createSupabaseServerClient();
+      if (supabase) {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (user) {
+          return {
+            authenticated: true,
+            mode: "supabase",
+            userEmail: user.email,
+          };
+        }
       }
+    } catch {
+      // Invalid/unreachable Supabase config must never crash /admin rendering
     }
     return { authenticated: false, mode: "supabase", userEmail: null };
   }

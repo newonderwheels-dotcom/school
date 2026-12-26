@@ -1,4 +1,5 @@
 import fs from "fs/promises";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 import seedPhotos from "@/data/seedPhotos.json";
@@ -9,9 +10,14 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 
-const DATA_DIR = path.join(process.cwd(), "src", "data");
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = IS_VERCEL
+  ? path.join(os.tmpdir(), "hslc-school-data")
+  : path.join(process.cwd(), "src", "data");
 const LOCAL_STORE_PATH = path.join(DATA_DIR, "photos.runtime.json");
-const LOCAL_UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
+const LOCAL_UPLOADS_DIR = IS_VERCEL
+  ? path.join(os.tmpdir(), "hslc-school-uploads")
+  : path.join(process.cwd(), "public", "uploads");
 
 function getSeedPhotos(): PhotoItem[] {
   return (seedPhotos as PhotoItem[]).map((p, idx) => ({
@@ -29,11 +35,9 @@ async function readLocalStore(): Promise<PhotoItem[]> {
       return parsed.sort((a, b) => a.sort_order - b.sort_order);
     }
   } catch {
-    // Initialize runtime store from curated seed data
+    // Never write to the filesystem during a read (Vercel/serverless filesystems are read-only).
   }
-  const initial = getSeedPhotos();
-  await writeLocalStore(initial);
-  return initial;
+  return getSeedPhotos();
 }
 
 async function writeLocalStore(items: PhotoItem[]): Promise<void> {
@@ -46,23 +50,27 @@ async function writeLocalStore(items: PhotoItem[]): Promise<void> {
 
 export async function listPhotos(includeUnpublished = false): Promise<PhotoItem[]> {
   if (isSupabaseConfigured()) {
-    const supabase = await createSupabaseServerClient();
-    if (supabase) {
-      let query = supabase
-        .from("photos")
-        .select("*")
-        .order("sort_order", { ascending: true });
-      if (!includeUnpublished) {
-        query = query.eq("is_published", true);
-      }
-      const { data, error } = await query;
-      if (!error && Array.isArray(data)) {
-        if (data.length === 0 && !includeUnpublished) {
-          // Graceful fallback to curated school photos before first DB seed
-          return getSeedPhotos();
+    try {
+      const supabase = await createSupabaseServerClient();
+      if (supabase) {
+        let query = supabase
+          .from("photos")
+          .select("*")
+          .order("sort_order", { ascending: true });
+        if (!includeUnpublished) {
+          query = query.eq("is_published", true);
         }
-        return data as PhotoItem[];
+        const { data, error } = await query;
+        if (!error && Array.isArray(data)) {
+          if (data.length === 0 && !includeUnpublished) {
+            // Graceful fallback to curated school photos before first DB seed
+            return getSeedPhotos();
+          }
+          return data as PhotoItem[];
+        }
       }
+    } catch {
+      // Fall back gracefully to bundled curated school photos if Supabase is unreachable
     }
   }
 
@@ -302,6 +310,12 @@ export async function uploadImageFile(file: File): Promise<{
       .from("school-photos")
       .getPublicUrl(storagePath);
     return { image_url: data.publicUrl, storage_path: storagePath };
+  }
+
+  if (IS_VERCEL) {
+    throw new Error(
+      "Persistent image uploads on Vercel require Supabase Storage. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel Environment Variables."
+    );
   }
 
   await fs.mkdir(LOCAL_UPLOADS_DIR, { recursive: true });
